@@ -31,6 +31,10 @@ Optional:
             - content_type (required)
             - group_number (optional)
         - response_card (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -66,6 +70,11 @@ EOT
         group_number = optional(number)
       }))
       response_card = optional(string)
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      update = optional(string)
     }))
   }))
   validation {
@@ -106,7 +115,7 @@ EOT
         alltrue([for item in v.intent : ((length(item.intent_name) >= 1 && length(item.intent_name) <= 100) && (can(regex("^([A-Za-z]_?)+$", item.intent_name))))])
       )
     ])
-    error_message = "all of: must be between 1 and 100 characters"
+    error_message = "all of: must be between 1 and 100 characters; must match ^([A-Za-z]_?)+$"
   }
   validation {
     condition = alltrue([
@@ -114,7 +123,7 @@ EOT
         alltrue([for item in v.intent : ((length(item.intent_version) >= 1 && length(item.intent_version) <= 64) && (can(regex("\\$LATEST|[0-9]+", item.intent_version))))])
       )
     ])
-    error_message = "all of: must be between 1 and 64 characters"
+    error_message = "all of: must be between 1 and 64 characters; must match \\$LATEST|[0-9]+"
   }
   validation {
     condition = alltrue([
